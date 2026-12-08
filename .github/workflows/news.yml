@@ -8,9 +8,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: news-bot
+  cancel-in-progress: false
+
 jobs:
   run-news-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,11 +31,13 @@ jobs:
         run: python news_webhook.py
 
       - name: Save seen links
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -n "$(git status --porcelain seen_links.json)" ]; then
             git add seen_links.json
             git commit -m "Update seen links"
+            git pull --rebase
             git push
           fi
