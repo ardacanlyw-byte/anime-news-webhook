@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- seen_links.json; then
+          if [ -n "$(git status --porcelain seen_links.json)" ]; then
             git add seen_links.json
             git commit -m "Update seen links"
             git push
